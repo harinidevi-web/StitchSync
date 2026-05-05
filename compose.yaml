@@ -1,0 +1,28 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: stitchsync-postgres
+    environment:
+      POSTGRES_DB: stitchsync
+      POSTGRES_USER: stitchsync_user
+      POSTGRES_PASSWORD: stitchsync_pass
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stitchsync_user -d stitchsync"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  redis:
+    image: redis:7-alpine
+    container_name: stitchsync-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+volumes:
+  postgres_data:
+  redis_data:
